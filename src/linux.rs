@@ -137,6 +137,7 @@ pub fn apply_blur(
         Entry::Occupied(entry) => entry.into_mut(),
         Entry::Vacant(entry) => entry.insert(Display::new(display)?),
     };
+
     // Capabilities can change at any time; the application's event loop reads them into our queue.
     let _ = display.events.dispatch_pending(&mut display.state);
     let Some(manager) = display.manager.as_ref().filter(|_| display.state.blur) else {
@@ -147,10 +148,12 @@ pub fn apply_blur(
 
     let surface = surface(&display.connection, surface_ptr)?;
     let queue = display.events.handle();
+
     let key = (surface_ptr.as_ptr() as usize, surface.id().protocol_id());
     if let Some(old) = display.effects.remove(&key) {
         old.destroy();
     }
+
     let effect = manager.get_background_effect(&surface, &queue, ());
 
     let region = display.compositor.create_region(&queue, ());
@@ -190,6 +193,7 @@ pub fn clear_blur(display: NonNull<c_void>, surface_ptr: NonNull<c_void>) -> Res
     let Some(display) = displays.get_mut(&(display.as_ptr() as usize)) else {
         return Ok(());
     };
+
     let surface = surface(&display.connection, surface_ptr)?;
     let Some(effect) = display
         .effects
@@ -197,6 +201,7 @@ pub fn clear_blur(display: NonNull<c_void>, surface_ptr: NonNull<c_void>) -> Res
     else {
         return Ok(());
     };
+
     effect.destroy();
     surface.commit();
     display

@@ -114,6 +114,6 @@ For a more complete example of usage with [tauri](https://tauri.app/), see [`exa
 
 | apply_blur | apply_acrylic | apply_mica | apply_vibrancy | apply_wayland_blur |
 | :---:      | :---:         | :---:      | :---:          | :---:              |
-| ![apply_blur screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_blur.png?raw=true) | ![apply_blur screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_acrylic.png?raw=true) | ![apply_mica screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_mica.png?raw=true) | ![apply_vibrancy screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_vibrancy.png?raw=true) | ![apply_wayland_blur screenshot](screenshots/apply_wayland_blur.png) |
+| ![apply_blur screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_blur.png?raw=true) | ![apply_blur screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_acrylic.png?raw=true) | ![apply_mica screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_mica.png?raw=true) | ![apply_vibrancy screenshot](https://github.com/tauri-apps/window-vibrancy/blob/dev/screenshots/apply_vibrancy.png?raw=true) | ![apply_wayland_blur screenshot](screenshots/apply_wayland_blur.png?raw=true) |
 
 </p>
