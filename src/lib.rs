@@ -387,6 +387,7 @@ pub enum Error {
     UnsupportedPlatformVersion(&'static str),
     NotMainThread(&'static str),
     NoWindowHandle(raw_window_handle::HandleError),
+    WaylandError(String),
     #[cfg(target_os = "windows")]
     Win32Error {
         api: &'static str,
@@ -403,6 +404,9 @@ impl std::fmt::Display for Error {
                 write!(f, "{}", e)
             }
             Error::NoWindowHandle(e) => {
+                write!(f, "{}", e)
+            }
+            Error::WaylandError(e) => {
                 write!(f, "{}", e)
             }
             #[cfg(target_os = "windows")]
