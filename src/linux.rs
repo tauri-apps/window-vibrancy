@@ -149,6 +149,7 @@ pub fn apply_blur(
     let surface = surface(&display.connection, surface_ptr)?;
     let queue = display.events.handle();
 
+    // Recreated on every call: the old effect may belong to a destroyed surface with the same key.
     let key = (surface_ptr.as_ptr() as usize, surface.id().protocol_id());
     if let Some(old) = display.effects.remove(&key) {
         old.destroy();
