@@ -29,7 +29,7 @@ wayland-client = { version = "0.31.15", features = ["system", "dlopen"] }
 wayland-protocols = { version = "0.32.12", features = ["client", "staging"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-version = "0.1"
+windows-version = "0.101"
 
 [target.'cfg(target_os = "windows")'.dependencies.windows-sys]
 version = ">=0.60, <=0.61"
