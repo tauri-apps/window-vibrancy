@@ -21,7 +21,7 @@ targets = ["x86_64-apple-darwin", "x86_64-pc-windows-msvc"]
 raw-window-handle = "0.6"
 
 [dev-dependencies]
-tao = "0.34"
+tao = "0.38"
 winit = "0.30"
 
 [target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "netbsd", target_os = "openbsd"))'.dependencies]
