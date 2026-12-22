@@ -157,7 +157,13 @@ pub fn apply_wayland_blur(
         window.display_handle()?.as_raw(),
         window.window_handle()?.as_raw(),
     ) {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "dragonfly",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd"
+        ))]
         (
             raw_window_handle::RawDisplayHandle::Wayland(display),
             raw_window_handle::RawWindowHandle::Wayland(surface),
@@ -180,7 +186,13 @@ pub fn clear_wayland_blur(
         window.display_handle()?.as_raw(),
         window.window_handle()?.as_raw(),
     ) {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "dragonfly",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd"
+        ))]
         (
             raw_window_handle::RawDisplayHandle::Wayland(display),
             raw_window_handle::RawWindowHandle::Wayland(surface),

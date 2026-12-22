@@ -28,7 +28,13 @@ fn main() {
     apply_acrylic(&window, None)
         .expect("Unsupported platform! 'apply_blur' is only supported on Windows");
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
     apply_wayland_blur(&window, None)
         .expect("Unsupported platform! 'apply_wayland_blur' needs a Wayland compositor with blur");
 
