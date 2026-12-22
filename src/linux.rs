@@ -141,10 +141,11 @@ pub fn apply_blur(
 
     let surface = surface(&display.connection, surface_ptr)?;
     let queue = display.events.handle();
-    let effect = display
-        .effects
-        .entry((surface_ptr.as_ptr() as usize, surface.id().protocol_id()))
-        .or_insert_with(|| manager.get_background_effect(&surface, &queue, ()));
+    let key = (surface_ptr.as_ptr() as usize, surface.id().protocol_id());
+    if let Some(old) = display.effects.remove(&key) {
+        old.destroy();
+    }
+    let effect = manager.get_background_effect(&surface, &queue, ());
 
     let region = display.compositor.create_region(&queue, ());
     match rect {
@@ -171,6 +172,7 @@ pub fn apply_blur(
     effect.set_blur_region(Some(&region));
     region.destroy();
     surface.commit();
+    display.effects.insert(key, effect);
     display
         .connection
         .flush()
