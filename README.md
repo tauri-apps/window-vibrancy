@@ -97,6 +97,27 @@ if you are using tauri, don't forget to:
 
 For a more complete example of usage with [tauri](https://tauri.app/), see [`examples/tauri`](https://github.com/tauri-apps/window-vibrancy/tree/dev/examples/tauri).
 
+### Diagnosing Mica on Windows 11
+
+To compare Mica and Acrylic without a webview, run the same native winit example
+in separate processes:
+
+```sh
+cargo run --example winit
+cargo run --example winit -- --mica
+```
+
+The first command requests Acrylic; the second requests Mica. Check both while
+their window is active; close each with Alt+F4 before starting the next. A
+successful library call does not establish which material Windows actually
+draws. Mica is opaque and uses the desktop wallpaper and theme; Windows can
+display a solid fallback based on focus, transparency
+preferences, contrast settings, power state, or available hardware. See
+[Microsoft's Mica documentation](https://learn.microsoft.com/en-us/windows/apps/design/style/mica#usability-and-adaptability).
+If the native Mica example works but a Tauri window does not, compare the
+transparent WebView content and window configuration before attributing the
+problem to the backdrop API.
+
 ## Available functions
 
 | Function                                  |     Supported platforms      | Notes                                                                                              |
