@@ -17,6 +17,8 @@ use winit::platform::windows::{WindowAttributesExtWindows, WindowExtWindows};
 #[derive(Default)]
 struct App {
     window: Option<Window>,
+    #[cfg(target_os = "windows")]
+    mica: bool,
 }
 
 impl ApplicationHandler for App {
@@ -34,8 +36,13 @@ impl ApplicationHandler for App {
         let window = event_loop.create_window(window_attrs).unwrap();
 
         #[cfg(target_os = "windows")]
-        apply_acrylic(&window, None)
-            .expect("Unsupported platform! 'apply_blur' is only supported on Windows");
+        if self.mica {
+            apply_mica(&window, None).expect("failed to request Mica");
+            eprintln!("apply_mica returned Ok");
+        } else {
+            apply_acrylic(&window, None).expect("failed to request Acrylic");
+            eprintln!("apply_acrylic returned Ok");
+        }
 
         #[cfg(target_os = "macos")]
         {
@@ -52,7 +59,9 @@ impl ApplicationHandler for App {
         {
             window.set_undecorated_shadow(true);
             let _ = window.request_inner_size(winit::dpi::PhysicalSize::new(800, 600));
+            window.set_title(if self.mica { "Mica" } else { "Acrylic" });
         }
+        #[cfg(not(target_os = "windows"))]
         window.set_title("A fantastic window!");
 
         self.window = Some(window);
@@ -79,9 +88,21 @@ impl ApplicationHandler for App {
 }
 
 fn main() {
+    let mut app = App::default();
+    #[cfg(target_os = "windows")]
+    {
+        let mut args = std::env::args_os().skip(1);
+        app.mica = match (args.next(), args.next()) {
+            (None, None) => false,
+            (Some(arg), None) if arg == "--mica" => true,
+            _ => {
+                eprintln!("Usage: winit [--mica]");
+                std::process::exit(2);
+            }
+        };
+    }
+
     let event_loop = EventLoop::new().unwrap();
     event_loop.set_control_flow(ControlFlow::Wait);
-
-    let mut app = App::default();
     event_loop.run_app(&mut app).unwrap();
 }
