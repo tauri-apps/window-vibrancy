@@ -39,6 +39,16 @@ pub unsafe fn apply_vibrancy(
             m = NSVisualEffectMaterial::AppearanceBased;
         }
 
+        // Remove the view from an earlier call; otherwise the new one is hidden below it.
+        // `viewWithTag` also searches nested views, which can have their own vibrancy.
+        let previous_view = view
+            .subviews()
+            .iter()
+            .find(|subview| subview.tag() == NS_VIEW_TAG_BLUR_VIEW);
+        if let Some(previous_view) = previous_view {
+            previous_view.removeFromSuperview();
+        }
+
         let bounds = view.bounds();
         let blurred_view =
             NSVisualEffectViewTagged::initWithFrame(mtm.alloc(), bounds, NS_VIEW_TAG_BLUR_VIEW);
