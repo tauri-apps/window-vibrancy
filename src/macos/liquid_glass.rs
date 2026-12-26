@@ -20,7 +20,6 @@ pub const NS_VIEW_TAG_GLASS_VIEW: NSInteger = 96945937;
 const MOVED_CONTENT_KEY: &str = "WindowVibrancyMovedContentKey";
 const BACKGROUND_VIEW_KEY: &str = "WindowVibrancyBackgroundViewKey";
 
-const OBJC_ASSOCIATION_ASSIGN: usize = 0x0;
 const OBJC_ASSOCIATION_RETAIN: usize = 0x301;
 
 /// Minimum NSAppKitVersionNumber for liquid glass support (macOS 26.0+)
@@ -235,7 +234,8 @@ fn move_primary_content_view(
             container as *const _ as *mut AnyObject,
             key,
             content as *const _ as *mut AnyObject,
-            OBJC_ASSOCIATION_ASSIGN,
+            // the app can remove and release the view before the effect is cleared
+            OBJC_ASSOCIATION_RETAIN,
         );
     }
 }
@@ -247,27 +247,41 @@ fn restore_primary_content_view(container: &NSView) {
             objc_getAssociatedObject(container as *const _ as *const AnyObject, moved_key)
                 as *mut NSView;
 
-        if moved_ptr.is_null() {
+        let Some(view) = Retained::retain(moved_ptr) else {
             return;
+        };
+
+        // Leave the view alone if the app removed it or moved it somewhere else.
+        if is_in_glass_view(&view, container) {
+            view.removeFromSuperview();
+            container.addSubview(&view);
+
+            let bounds = container.bounds();
+            view.setFrame(bounds);
+            let mask = NSAutoresizingMaskOptions::ViewWidthSizable
+                | NSAutoresizingMaskOptions::ViewHeightSizable;
+            view.setAutoresizingMask(mask);
         }
-
-        let view = &*moved_ptr;
-        view.removeFromSuperview();
-        container.addSubview(view);
-
-        let bounds = container.bounds();
-        view.setFrame(bounds);
-        let mask = NSAutoresizingMaskOptions::ViewWidthSizable
-            | NSAutoresizingMaskOptions::ViewHeightSizable;
-        view.setAutoresizingMask(mask);
 
         objc_setAssociatedObject(
             container as *const _ as *mut AnyObject,
             moved_key,
             std::ptr::null_mut(),
-            OBJC_ASSOCIATION_ASSIGN,
+            OBJC_ASSOCIATION_RETAIN,
         );
     }
+}
+
+/// Whether `view` is still inside the glass view that was added to `container`.
+fn is_in_glass_view(view: &NSView, container: &NSView) -> bool {
+    let mut parent = unsafe { view.superview() };
+    while let Some(ancestor) = parent {
+        if ancestor.tag() == NS_VIEW_TAG_GLASS_VIEW {
+            return ancestor.isDescendantOf(container);
+        }
+        parent = unsafe { ancestor.superview() };
+    }
+    false
 }
 
 fn create_background_box(mtm: &MainThreadMarker, bounds: NSRect) -> Retained<NSView> {
