@@ -62,6 +62,8 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
   "std",
   "NSThread",
   "NSGeometry",
+  "NSArray",
+  "NSEnumerator",
 ] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = [
   "std",
